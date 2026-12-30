@@ -1,5 +1,10 @@
 # Haml-Lint Changelog
 
+### Unreleased
+
+* Fix false `Syntax` and `SpaceInsideHashAttributes` offenses, and a wrong
+  autocorrection, for hash attributes with an unpaired `}` in a string
+
 ### 0.78.0
 
 * Add support for Haml 7.4, which dropped the `escape_html` parameter from

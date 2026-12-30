@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'ripper'
+
 module HamlLint::Tree
   # Represents a tag node in a Haml document.
   class TagNode < Node
@@ -264,13 +266,33 @@ module HamlLint::Tree
             # Can't define multiple of the same attribute type (e.g. two {...})
             break if attr_source[type]
 
-            attr_source[type], rest = Haml::Util.balance(rest, *chars)
+            attr_source[type], rest =
+              type == :hash ? split_hash(rest) : Haml::Util.balance(rest, *chars)
           end
 
           # Whatever remains after the tag name and attributes begins with the
           # content marker (e.g. `=`, `!=`, `~`, `!~`, or plain text).
           { attributes: attr_source, marker: rest.to_s }
         end
+    end
+
+    # Splits the source after the brace that closes the hash attributes. Braces
+    # in strings (e.g. `{ title: ":}" }`) don't count, as in the Haml parser.
+    #
+    # @return [Array<String>, nil] the hash and the source that follows it
+    def split_hash(source)
+      depth = 0
+      length = 0
+
+      # `{` could start a block, so lex the attributes like arguments
+      Ripper.lex(source.sub('{', 'a(')).each do |_position, token, text|
+        length += text.length
+        depth += 1 if %i[on_lbrace on_tlambeg on_embexpr_beg].include?(token)
+        depth -= 1 if %i[on_rbrace on_embexpr_end].include?(token)
+        return [source[0...(length - 1)], source[(length - 1)..]] if depth < 0
+      end
+
+      nil
     end
 
     def existing_attributes

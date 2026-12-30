@@ -81,6 +81,12 @@ describe HamlLint::Tree::TagNode do
       it { should == { hash: '{ one: 1, two: 2 }' } }
     end
 
+    context 'with hash attributes with a brace in a string' do
+      let(:haml) { '%my_tag{ one: "}", two: "#{{ a: 1 }}", three: ->(x) { x }, four: -> { 4 } }= foo' }
+
+      it { should == { hash: '{ one: "}", two: "#{{ a: 1 }}", three: ->(x) { x }, four: -> { 4 } }' } }
+    end
+
     context 'with hash attributes on an implicit div' do
       let(:tag_name) { 'div' }
 
