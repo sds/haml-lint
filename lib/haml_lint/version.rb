@@ -2,5 +2,5 @@
 
 # Defines the gem version.
 module HamlLint
-  VERSION = '0.78.0'
+  VERSION = '0.78.1'
 end

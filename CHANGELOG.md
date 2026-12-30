@@ -1,6 +1,6 @@
 # Haml-Lint Changelog
 
-### Unreleased
+### 0.78.1
 
 * Fix false `Syntax` and `SpaceInsideHashAttributes` offenses, and a wrong
   autocorrection, for hash attributes with an unpaired `}` in a string
